@@ -22,7 +22,7 @@ while true; do
     echo "1) Tailscale setup"
     echo "2) GitHub CLI + login"
     echo "3) Development tools"
-    echo "4) System (update, laptop lid)"
+    echo "4) System: update, laptop lid"
     echo "5) Remove desktop leftovers (pick what)"
     echo "q) Quit"
     read -rp "> " choice
