@@ -1,0 +1,16 @@
+system_menu() {
+    while true; do
+        clear
+        echo "=== System ==="
+        echo "1) Update system (pacman -Syu)"
+        echo "2) Ignore laptop lid close"
+        echo "b) Back"
+        read -rp "> " choice
+        case "$choice" in
+            1) sudo pacman -Syu --noconfirm; pause ;;
+            2) lid_ignore; pause ;;
+            b|B) return ;;
+            *) echo "Invalid choice."; pause ;;
+        esac
+    done
+}

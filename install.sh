@@ -22,18 +22,16 @@ while true; do
     echo "1) Tailscale setup"
     echo "2) GitHub CLI + login"
     echo "3) Development tools"
-    echo "4) Update system (pacman -Syu)"
-    echo "5) Ignore laptop lid close"
-    echo "6) Remove desktop leftovers (pick what)"
+    echo "4) System (update, laptop lid)"
+    echo "5) Remove desktop leftovers (pick what)"
     echo "q) Quit"
     read -rp "> " choice
     case "$choice" in
         1) tailscale_setup ;;
         2) github_setup ;;
         3) dev_tools ;;
-        4) sudo pacman -Syu --noconfirm ;;
-        5) lid_ignore ;;
-        6) cleanup ;;
+        4) system_menu; continue ;;
+        5) cleanup ;;
         q|Q) exit 0 ;;
         *) echo "Invalid choice." ;;
     esac
