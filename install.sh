@@ -21,7 +21,7 @@ while true; do
     echo
     echo "1) Login (Tailscale, GitHub)"
     echo "2) System (update, laptop lid)"
-    echo "3) Apps (dev tools, remove leftovers)"
+    echo "3) Apps (install dev tools, cleanup app and config)"
     echo "q) Quit"
     read -rp "> " choice
     case "$choice" in

@@ -2,8 +2,8 @@ apps_menu() {
     while true; do
         clear
         echo "=== Apps ==="
-        echo "1) Development tools"
-        echo "2) Remove desktop leftovers (pick what)"
+        echo "1) Install dev tools"
+        echo "2) Cleanup apps and config"
         echo "b) Back"
         read -rp "> " choice
         case "$choice" in
