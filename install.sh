@@ -12,7 +12,7 @@ pkg() { sudo pacman -S --needed --noconfirm "$@"; }
 pause() { read -rp "Press Enter to continue..." _; }
 
 DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-for f in "$DIR"/data/*.sh; do . "$f"; done
+for f in "$DIR"/script/*.sh; do . "$f"; done
 
 while true; do
     clear

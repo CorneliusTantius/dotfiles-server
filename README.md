@@ -4,7 +4,7 @@ Setup scripts for a headless server.
 
 ## Server setup
 
-The menu code lives in `install.sh`, and each menu section is a file in `data/`.
+The menu code lives in `install.sh`, and each menu section is a file in `script/`.
 
 `install.sh` turns a blank CachyOS install with no desktop into a headless server. Run it as your normal user:
 
