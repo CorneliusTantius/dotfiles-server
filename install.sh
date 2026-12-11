@@ -19,19 +19,16 @@ while true; do
     echo "=== CachyOS server setup ==="
     show_status
     echo
-    echo "1) Logins: Tailscale, GitHub"
-    echo "2) Development tools"
-    echo "3) System: update, laptop lid"
-    echo "4) Remove desktop leftovers (pick what)"
+    echo "1) Login (Tailscale, GitHub)"
+    echo "2) System (update, laptop lid)"
+    echo "3) Apps (dev tools, remove leftovers)"
     echo "q) Quit"
     read -rp "> " choice
     case "$choice" in
-        1) logins_menu; continue ;;
-        2) dev_tools ;;
-        3) system_menu; continue ;;
-        4) cleanup ;;
+        1) login_menu ;;
+        2) system_menu ;;
+        3) apps_menu ;;
         q|Q) exit 0 ;;
-        *) echo "Invalid choice." ;;
+        *) echo "Invalid choice."; pause ;;
     esac
-    pause
 done
