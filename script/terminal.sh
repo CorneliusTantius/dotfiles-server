@@ -4,6 +4,7 @@ terminal_setup() {
     local tmp added backup d
     # kitty-terminfo: without it btop, vim and less don't know the terminal when you come from kitty
     pkg curl git less man-db bat eza fzf btop lazygit vim nano fastfetch kitty-terminfo || return 1
+    sudo pacman -D -q --asexplicit kitty-terminfo >/dev/null  # so removing kitty itself leaves it
     tmp=$(mktemp -d) || return 1
     if ! curl -fsSL "$url" | tar -xz -C "$tmp" --strip-components=1 || [ ! -s "$tmp/.bashrc" ]; then
         echo "Could not download the dotfiles."; rm -rf "$tmp"; return 1

@@ -1,8 +1,12 @@
 dev_tools() {
-    echo "Select tools (space-separated numbers, e.g. '1 3 4'):"
-    echo "  1) rust (rustup)   2) nvm + node LTS   3) python + pip   4) curl   5) base-devel   6) all"
-    read -rp "> " picks
-    [[ " $picks " == *" 6 "* ]] && picks="1 2 3 4 5"
+    local names=("rust (rustup)" "node (nvm, LTS)" "python + pip" "go" "base-devel, curl") i mark picks p nvm_tag
+    local there=(rustup "$HOME/.nvm/nvm.sh" pip go fakeroot)  # what each one leaves behind
+    for i in "${!names[@]}"; do
+        mark=; command -v "${there[i]}" >/dev/null || [ -s "${there[i]}" ] && mark="installed"
+        printf '  %d) %-20s \e[90m%s\e[0m\n' $((i + 1)) "${names[i]}" "$mark"
+    done
+    read -rp "Numbers, e.g. '1 3', or 'a' for all (empty to cancel): " picks
+    [[ $picks == [aA] ]] && picks="1 2 3 4 5"
     for p in $picks; do
         case "$p" in
             1) pkg rustup && rustup default stable ;;
@@ -16,8 +20,8 @@ dev_tools() {
                  && export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh" && nvm install --lts \
                  && echo "nvm added to ~/.bashrc. Run 'source ~/.bashrc' (or log in again) to use node in this shell." ;;
             3) pkg python python-pip ;;
-            4) pkg curl ;;
-            5) pkg base-devel ;;
+            4) pkg go ;;
+            5) pkg base-devel curl ;;
             *) echo "Unknown option: $p" ;;
         esac
     done
