@@ -20,7 +20,7 @@ while true; do
     show_status
     echo
     echo "1) Login (Tailscale, GitHub)"
-    echo "2) System (update, laptop lid)"
+    echo "2) System (update, laptop lid, terminal look)"
     echo "3) Apps (install dev tools, cleanup app and config)"
     echo "q) Quit"
     read -rp "> " choice

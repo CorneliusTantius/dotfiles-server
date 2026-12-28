@@ -8,7 +8,7 @@ strip_names=(
     "GUI apps"
     "Fonts"
     "GPU / 3D / video userspace"
-    "Dev extras (cmake, nvm, lazygit)"
+    "Dev extras (cmake, nvm)"
     "Extra filesystem tools"
     "Extra VPN / network tools"
     "Monitoring and misc"
@@ -23,10 +23,10 @@ strip_pkgs=(
     "nautilus btrfs-assistant udiskie poppler-glib libgsf libopenraw"
     "noto-fonts noto-fonts-cjk noto-fonts-emoji ttf-dejavu ttf-liberation ttf-bitstream-vera ttf-opensans ttf-jetbrains-mono ttf-meslo-nerd cantarell-fonts awesome-terminal-fonts"
     "lib32-mesa lib32-opencl-mesa lib32-vulkan-intel opencl-mesa vulkan-intel mesa-utils intel-media-driver intel-media-sdk"
-    "cmake nvm lazygit"
+    "cmake nvm"
     "jfsutils nilfs-utils f2fs-tools fsarchiver dmraid nfs-utils os-prober"
     "networkmanager-openvpn xl2tpd netctl modemmanager usb_modeswitch nss-mdns"
-    "btop glances fastfetch duf pv hwinfo hwloc s-nail unrar"
+    "glances duf pv hwinfo hwloc s-nail unrar"
     "power-profiles-daemon upower brightnessctl accountsservice xdg-user-dirs realtime-privileges"
     "linux-cachyos-headers linux-cachyos-lts-headers"
 )
@@ -35,7 +35,7 @@ strip_extras=(
     "Boot to text console (no graphical login)"
     "Remove orphaned packages"
     "Clean package cache (keep 1 version)"
-    "Delete leftover configs (~/.config/waybar, yay, btop, ~/.cache/yay)"
+    "Delete leftover configs (~/.config/waybar, yay, ~/.cache/yay)"
 )
 
 cleanup() {
@@ -81,7 +81,7 @@ cleanup() {
         command -v paccache >/dev/null || pkg pacman-contrib
         sudo paccache -rk1 && sudo paccache -ruk0
     fi
-    picked 5 && rm -rf ~/.config/waybar ~/.config/yay ~/.config/btop ~/.cache/yay && echo "Leftover configs deleted."
+    picked 5 && rm -rf ~/.config/waybar ~/.config/yay ~/.cache/yay && echo "Leftover configs deleted."
     picked 2 && echo "Reboot to land on the text console: sudo reboot"
     return 0
 }
