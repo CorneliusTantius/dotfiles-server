@@ -47,38 +47,34 @@ drop_needed() {
 }
 
 cleanup() {
-    local i n=0 d picks p pkgs=() names=() acts=() installed=() orphans=() configs=()
-    show() { n=$((n + 1)); acts[n]=$1; printf '  %2d) %s\n      \e[90m%s\e[0m\n' "$n" "$2" "$3"; }
+    local i d group=0 pkgs=() names=() acts=() installed=() orphans=() configs=()
+    show() { acts+=("$1"); ui_row "$2" "$3" "$4" "" Remove "" "" "This cannot be undone. pacman shows its full list first and asks once more."; }
 
-    echo "Installed desktop leftovers:"
+    echo "Looking for leftovers..."
+    ui_clear
     for i in "${!strip_names[@]}"; do
         # shellcheck disable=SC2086  # package list is meant to split
         names=($(pacman -Qq ${strip_pkgs[i]} 2>/dev/null))
-        [ ${#names[@]} -gt 0 ] && show "group $i" "${strip_names[i]}" "${names[*]}"
+        [ ${#names[@]} -gt 0 ] && show "group $i" Packages "${strip_names[i]}" "${names[*]}" && group=1
     done
-    [ "$n" -eq 0 ] && echo "  none"
-    echo "Other cleanup:"
-    i=$n
     systemctl is-enabled bluetooth avahi-daemon 2>/dev/null | grep -qx enabled \
-        && show services "Turn off Bluetooth and Avahi" "not needed on a server"
-    [ "$(systemctl get-default)" != multi-user.target ] && show console "Start in the text console" "no graphical login"
+        && show services Other "Bluetooth and Avahi" "turns them off, not needed on a server"
+    [ "$(systemctl get-default)" != multi-user.target ] && show console Other "Graphical login" "starts in the text console instead"
     mapfile -t orphans < <(pacman -Qdtq 2>/dev/null)
     # Also offered with groups to remove: those can leave new ones
-    [ $((i + ${#orphans[@]})) -gt 0 ] && show orphans "Remove packages nothing needs" "${orphans[*]:-(after the removal above)}"
-    show cache "Clean the package cache" "$(du -sh /var/cache/pacman/pkg 2>/dev/null | cut -f1) now; keeps the newest version of each package"
+    [ $((group + ${#orphans[@]})) -gt 0 ] && show orphans Other "Packages nothing needs" "${orphans[*]:-(after the removal above)}"
+    show cache Other "Package cache" "$(du -sh /var/cache/pacman/pkg 2>/dev/null | cut -f1) now, keeps the newest version of each"
     for d in "${strip_configs[@]}"; do [ -e "$HOME/.config/$d" ] && configs+=("$HOME/.config/$d"); done
     [ -e "$HOME/.cache/yay" ] && configs+=("$HOME/.cache/yay")
-    [ ${#configs[@]} -gt 0 ] && show configs "Delete leftover settings" "${configs[*]/#$HOME/\~}"
+    [ ${#configs[@]} -gt 0 ] && show configs Other "Leftover settings" "${configs[*]/#$HOME/\~}"
 
-    echo
-    read -rp "Numbers, e.g. '1 3', or 'a' for all (empty to cancel): " picks
-    [ -z "$picks" ] && return
-    [[ $picks == [aA] ]] && picks=$(seq -s ' ' "$n")
+    ui_on; ui_list check "" "${FG}Clean up$OFF" "${DIM}Only what you pick. Packages something else needs are kept.$OFF" || return 9
+    ui_off
     local chosen=" "
-    for p in $picks; do
-        if ! [[ $p =~ ^[1-9][0-9]?$ ]] || [ "$p" -gt "$n" ]; then echo "Skipping unknown option: $p"; continue; fi
+    for i in "${!acts[@]}"; do
+        [ -n "${R_on[i]}" ] || continue
         # shellcheck disable=SC2206
-        if [[ ${acts[p]} == group* ]]; then pkgs+=(${strip_pkgs[${acts[p]#group }]}); else chosen+="${acts[p]} "; fi
+        if [[ ${acts[i]} == group* ]]; then pkgs+=(${strip_pkgs[${acts[i]#group }]}); else chosen+="${acts[i]} "; fi
     done
     picked() { [[ $chosen == *" $1 "* ]]; }
 

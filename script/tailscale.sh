@@ -1,7 +1,7 @@
 tailscale_setup() {
     pkg tailscale || return 1
     sudo systemctl enable --now tailscaled
-    read -rp "Auth key (empty to log in via URL): " key
+    read -rp "Auth key (leave empty to log in with a link): " key
     args=(--ssh)  # Tailscale SSH always on
     [ -n "$key" ] && args+=(--auth-key "$key")
     sudo tailscale up "${args[@]}"

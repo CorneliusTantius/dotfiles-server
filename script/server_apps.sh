@@ -2,34 +2,12 @@
 # Each one can be run again to update it, or after changing the node version.
 UNITS="$HOME/.config/systemd/user"
 
-server_apps_menu() {
-    has() { [ -f "$UNITS/$1.service" ] && echo "installed, pick to update"; }
-    while true; do
-        clear
-        echo "=== Server apps (web pages, your Tailscale only) ==="
-        printf '1) Ophanim           \e[90m%s\e[0m\n' "$(has ophanim)"
-        printf '2) Seraphim          \e[90m%s\e[0m\n' "$(has seraphim)"
-        printf '3) 9router           \e[90m%s\e[0m\n' "$(has 9router)"
-        printf '4) DeepSeek Harness  \e[90m%s\e[0m\n' "$(has deepseek-harness)"
-        echo "b) Back"
-        read -rp "> " choice
-        case "$choice" in
-            1) ophanim_setup; pause ;;
-            2) seraphim_setup; pause ;;
-            3) router_setup; pause ;;
-            4) deepseek_setup; pause ;;
-            b|B) return ;;
-            *) echo "Invalid choice."; pause ;;
-        esac
-    done
-}
-
 # Sets $node and $host, which every app needs
 app_needs() {
     [ -s "$HOME/.nvm/nvm.sh" ] && . "$HOME/.nvm/nvm.sh"
-    node=$(command -v node) || { echo "Install node first (Install dev tools)."; return 1; }
+    node=$(command -v node) || { echo "Install node first (Dev tools)."; return 1; }
     host=$(tailscale status --json 2>/dev/null | "$node" -p 'JSON.parse(require("fs").readFileSync(0)).Self.DNSName.replace(/\.$/, "")' 2>/dev/null)
-    [ -n "$host" ] || { echo "Connect Tailscale first (Login)."; return 1; }
+    [ -n "$host" ] || { echo "Connect Tailscale first."; return 1; }
     mkdir -p "$HOME/server" "$UNITS"
 }
 
@@ -52,7 +30,7 @@ git_app() {
     if [ -d "$dir/.git" ]; then git -C "$dir" pull --ff-only || return 1
     else
         GIT_TERMINAL_PROMPT=0 git clone "https://github.com/CorneliusTantius/$name.git" "$dir" \
-            || { echo "Could not download it. For a private repo, log in to GitHub first (Login)."; return 1; }
+            || { echo "Could not download it. For a private repo, log in to GitHub first."; return 1; }
     fi
     (cd "$dir" && npm install --no-audit --no-fund && npm run build) || return 1
     mkdir -p -m 700 "$data"

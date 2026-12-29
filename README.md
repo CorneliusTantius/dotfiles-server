@@ -4,19 +4,50 @@ Setup scripts for a headless server.
 
 ## Server setup
 
-The menu code lives in `install.sh`, and each menu section is a file in `script/`.
-
 `install.sh` turns a blank CachyOS install with no desktop into a headless server. Run it as your normal user:
 
 ```sh
 curl -fsSL https://github.com/CorneliusTantius/dotfiles-server/archive/refs/heads/main.tar.gz | tar -xz && bash dotfiles-server-main/install.sh
 ```
 
-It asks for sudo once, shows the machine's status (kernel, last update, disk, memory, temperature, failed services, Wi-Fi, Tailscale, GitHub, lid close) and a menu: Tailscale (with Tailscale SSH), GitHub CLI login (device code or token), development tools (rust, nvm + node, python, go, base-devel), AI agents (Claude Code, Hermes), [server apps](#server-apps), a system update, ignoring the laptop lid, the terminal look of the [laptop dotfiles](https://github.com/CorneliusTantius/dotfiles) (your old files go to `~/.terminal-backup`), and removing desktop leftovers. The cleanup shows only what is installed, removes only what you pick, keeps packages something else still needs, and pacman asks before removing anything.
+Everything is on one screen, with how it is beside each name:
+
+```
+  x270
+  Disk 20%   Memory 14%   CPU 46°C
+
+  Access       > Tailscale         100.64.0.1
+                 GitHub            CorneliusTantius
+
+  System         Update            yesterday
+                 Laptop lid        stays on when closed
+                 Clean up          desktop leftovers, old packages
+
+  Tools          Dev tools         rust, node, python, go, base-devel
+                 Terminal look     installed
+                 Claude Code       installed
+                 Hermes            not installed
+
+  Server apps    Ophanim           running
+                 Seraphim          running
+                 9router           running
+                 DeepSeek Harness  running
+
+  ↑↓ move   enter connect again   q quit
+```
+
+Arrow keys (or `j` and `k`) move, Enter does what the last line says, after you answer `y`. Ctrl+C stops what is running and brings you back. It asks for your password only when something needs it. It also works on the machine's own text console and on a phone.
+
+- **Terminal look** is the terminal part of the [laptop dotfiles](https://github.com/CorneliusTantius/dotfiles). Your old files go to `~/.terminal-backup`.
+- **Clean up** lists only what is installed and removes only what you pick. Packages something else still needs are kept, and pacman asks before removing anything.
+
+On a blank server, go from top to bottom: the [server apps](#server-apps) need Tailscale and node, and Ophanim needs GitHub.
+
+The screen itself is `script/ui.sh`, its rows are in `script/status.sh`, and each action has its own file in `script/`.
 
 ## Server apps
 
-Apps → Install server apps. Each one becomes a systemd user service that starts at boot, at `https://<machine>.<tailnet>.ts.net:<port>`, for your own tailnet only. They need node and Tailscale from this menu, and HTTPS certificates turned on in the Tailscale admin page. Pick one again to update it, or after changing the node version.
+Each one becomes a systemd user service that starts at boot, at `https://<machine>.<tailnet>.ts.net:<port>`, for your own tailnet only. They need HTTPS certificates turned on in the Tailscale admin page. Pick one again to update it, or after changing the node version.
 
 | App | Port | Folder in `~/server` | Data | |
 |---|---|---|---|---|

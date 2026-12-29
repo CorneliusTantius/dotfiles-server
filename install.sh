@@ -3,32 +3,19 @@
 set -uo pipefail
 
 [ "$EUID" -eq 0 ] && { echo "Run as a normal user, not root (sudo is used where needed)."; exit 1; }
-
-# Ask for sudo once up front, then keep it alive until the script exits.
-sudo -v || { echo "sudo is required."; exit 1; }
-while kill -0 "$$" 2>/dev/null; do sudo -n true; sleep 60; done 2>/dev/null &
+[ -t 0 ] && [ -t 1 ] || { echo "Run it in a terminal: bash install.sh"; exit 1; }
 
 pkg() { sudo pacman -S --needed --noconfirm "$@"; }
-pause() { read -rp "Press Enter to continue..." _; }
 
 DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 for f in "$DIR"/script/*.sh; do . "$f"; done
 
+trap ui_off EXIT
+at=0 back=quit
+ui_on
 while true; do
-    clear
-    echo "=== CachyOS server setup ==="
-    show_status
-    echo
-    echo "1) Login (Tailscale, GitHub)"
-    echo "2) System (update, laptop lid, terminal look)"
-    echo "3) Apps (install dev tools, server apps, cleanup app and config)"
-    echo "q) Quit"
-    read -rp "> " choice
-    case "$choice" in
-        1) login_menu ;;
-        2) system_menu ;;
-        3) apps_menu ;;
-        q|Q) exit 0 ;;
-        *) echo "Invalid choice."; pause ;;
-    esac
+    printf '\e[H\e[J\n  %sLooking at this machine...%s' "$DIM" "$OFF"
+    main_rows
+    ui_list pick "" "${head[@]}" || exit 0
+    ui_run "${R_name[at]}" "${R_run[at]}"
 done

@@ -1,28 +1,35 @@
+dev_names=(rust node python go base-devel)
+dev_notes=("rustup, stable" "nvm, latest long-term version" "with pip" "" "compilers, make, curl")
+dev_there=(rustup "$HOME/.nvm/nvm.sh" pip go fakeroot)  # what each one leaves behind
+
+dev_has() { command -v "${dev_there[$1]}" >/dev/null || [ -s "${dev_there[$1]}" ]; }
+dev_have() { local i; for i in "${!dev_names[@]}"; do dev_has "$i" && echo "${dev_names[i]}"; done; }
+
 dev_tools() {
-    local names=("rust (rustup)" "node (nvm, LTS)" "python + pip" "go" "base-devel, curl") i mark picks p nvm_tag
-    local there=(rustup "$HOME/.nvm/nvm.sh" pip go fakeroot)  # what each one leaves behind
-    for i in "${!names[@]}"; do
-        mark=; command -v "${there[i]}" >/dev/null || [ -s "${there[i]}" ] && mark="installed"
-        printf '  %d) %-20s \e[90m%s\e[0m\n' $((i + 1)) "${names[i]}" "$mark"
+    local i nvm_tag bad=0
+    ui_clear
+    for i in "${!dev_names[@]}"; do
+        if dev_has "$i"; then ui_row "" "${dev_names[i]}" "installed" "" Install; else ui_row "" "${dev_names[i]}" "${dev_notes[i]}" "" Install; fi
     done
-    read -rp "Numbers, e.g. '1 3', or 'a' for all (empty to cancel): " picks
-    [[ $picks == [aA] ]] && picks="1 2 3 4 5"
-    for p in $picks; do
-        case "$p" in
-            1) pkg rustup && rustup default stable ;;
-            2) # PROFILE makes the installer add its loader to ~/.bashrc even when the file doesn't exist yet.
+    ui_on; ui_list check "" "${FG}Dev tools$OFF" || return 9
+    ui_off
+    for i in "${!R_on[@]}"; do
+        [ -n "${R_on[i]}" ] || continue
+        case $i in
+            0) pkg rustup && rustup default stable ;;
+            1) # PROFILE makes the installer add its loader to ~/.bashrc even when the file doesn't exist yet.
                touch "$HOME/.bashrc"
-               pkg curl || continue
+               pkg curl || { bad=1; continue; }
                nvm_tag=$(curl -fsSL https://api.github.com/repos/nvm-sh/nvm/releases/latest | sed -nE 's/.*"tag_name": *"([^"]+)".*/\1/p')
-               [ -z "$nvm_tag" ] && { echo "Could not find the latest nvm release."; continue; }
+               [ -z "$nvm_tag" ] && { echo "Could not find the latest nvm release."; bad=1; continue; }
                echo "Installing nvm $nvm_tag"
                curl -fsSL "https://raw.githubusercontent.com/nvm-sh/nvm/$nvm_tag/install.sh" | NVM_DIR="$HOME/.nvm" PROFILE="$HOME/.bashrc" bash \
                  && export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh" && nvm install --lts \
                  && echo "nvm added to ~/.bashrc. Run 'source ~/.bashrc' (or log in again) to use node in this shell." ;;
-            3) pkg python python-pip ;;
-            4) pkg go ;;
-            5) pkg base-devel curl ;;
-            *) echo "Unknown option: $p" ;;
-        esac
+            2) pkg python python-pip ;;
+            3) pkg go ;;
+            4) pkg base-devel curl ;;
+        esac || bad=1
     done
+    return "$bad"
 }
