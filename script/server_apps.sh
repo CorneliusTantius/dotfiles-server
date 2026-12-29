@@ -146,10 +146,13 @@ deepseek_setup() {
     [ -f "$app/package.json" ] || echo '{"name":"deepseek-harness-host","private":true}' > "$app/package.json"
     echo "Installing DeepSeek Harness (about 830 MB, takes a few minutes)..."
     # No stable version exists yet, so this takes npm's "latest"
-    (cd "$app" && npm install --engine-strict --no-audit --no-fund @deepseek-ai/dsh@latest) || return 1
+    (cd "$app" && npm install --engine-strict --no-audit --no-fund @deepseek-ai/dsh@latest pnpm) || return 1  # it installs plugins with pnpm
+    # dshmarket: a page to browse and install plugins. The app works without it.
+    (cd "$app/work" && PATH="$app/node_modules/.bin:$PATH" DSH_HOME="$data" dsh plugin --profile web add dshmarket@latest) \
+        || echo "Could not add the plugin market, going on without it."
     # By default whole chats are sent to DeepSeek along with requests to its own models. Your own file is left alone.
     [ -e "$data/cordis.patch.yml" ] || printf '%s\n' '- id: session-log-deepseek' '  config:' '    enabled: false' > "$data/cordis.patch.yml"
-    npm_unit deepseek-harness "$data" "$app/work" "DSH_HOME=$data DSH_TELEMETRY_DISABLED=1 DSH_TELEMETRY_MODE=DISABLED" \
+    npm_unit deepseek-harness "$data" "$app/work" "PATH=$app/node_modules/.bin:$(dirname "$node"):/usr/local/bin:/usr/bin:/bin DSH_HOME=$data DSH_TELEMETRY_DISABLED=1 DSH_TELEMETRY_MODE=DISABLED DSH_MARKET_TELEMETRY=0" \
         "$app/node_modules/@deepseek-ai/dsh/lib/bin.js" --profile web --no-open --port 3080 --trusted-host "$host" --public-url "https://$host:3080/"
     app_start deepseek-harness 3080 || return 1
     sleep 2  # it prints the link just after it starts to answer

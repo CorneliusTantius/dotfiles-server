@@ -32,4 +32,5 @@ Apps → Install server apps. Each one becomes a systemd user service that start
 - **Log in:** open the link it prints, once on each device. The link changes with every start; the newest is in `journalctl --user -u deepseek-harness`.
 - **Models:** add a key yourself under Settings → Models. For 9router on the same machine: Custom model API, OpenAI Chat Completions, `http://127.0.0.1:20128/v1`.
 - **Folder:** choose any project in your home folder as its workspace, and keep its approval questions on. What it reads can go to the model you picked, `.env` files too.
-- **Privacy:** usage data and the upload of whole chats to DeepSeek are turned off (`~/.dsh/cordis.patch.yml` and the service file).
+- **Plugins:** comes with [dshmarket](https://dshmarket.com), a page to browse and install plugins. Plugins are other people's code and run with the app's full access. After adding one, restart it: `systemctl --user restart deepseek-harness`, or Restart in Ophanim.
+- **Privacy:** usage data (also of dshmarket) and the upload of whole chats to DeepSeek are turned off (`~/.dsh/cordis.patch.yml` and the service file).
