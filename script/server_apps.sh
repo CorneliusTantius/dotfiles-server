@@ -90,9 +90,9 @@ seraphim_setup() {
 }
 
 # npm_unit NAME DATA WORKDIR ENVIRONMENT START...: a service for an app that is not ours.
-# It can't change the system, and of your home folder it sees only its own folder, its data and node.
+# It can't change the system, and of your home folder it sees only its own folder, its data and node, unless $limits says otherwise.
 npm_unit() {
-    local name=$1 data=$2 work=$3 env=$4 app="$HOME/server/$1"; shift 4
+    local name=$1 data=$2 work=$3 env=$4; shift 4
     cat > "$UNITS/$name.service" <<UNIT
 [Unit]
 Description=$name
@@ -109,10 +109,10 @@ RestartSec=5
 NoNewPrivileges=yes
 ProtectSystem=strict
 PrivateTmp=yes
-ProtectHome=tmpfs
-BindReadOnlyPaths=${node%/bin/node} $app
-BindPaths=$data$([ "$work" = "$app" ] || echo " $work")
-ReadWritePaths=$data$([ "$work" = "$app" ] || echo " $work")
+${limits:-ProtectHome=tmpfs
+BindReadOnlyPaths=${node%/bin/node} $HOME/server/$name
+BindPaths=$data
+ReadWritePaths=$data}
 
 [Install]
 WantedBy=default.target
@@ -134,7 +134,13 @@ router_setup() {
 }
 
 deepseek_setup() {
-    local node host link app="$HOME/server/deepseek-harness" data="$HOME/.dsh"
+    local node host link f limits app="$HOME/server/deepseek-harness" data="$HOME/.dsh"
+    # It may work anywhere in your home folder, but saved logins and the data of other apps stay hidden
+    limits="ReadWritePaths=$HOME"
+    for f in .ssh .gnupg .aws .kube .docker .netrc .npmrc .git-credentials .config/gh .config/netbird .bashrc.local .bash_history \
+        .claude .claude.json .pi .lark-cli .local/share/lark-cli .supabase .hermes .seraphim .ophanim .9router; do
+        limits+=$'\n'"InaccessiblePaths=-$HOME/$f"
+    done
     app_needs || return 1
     mkdir -p "$app/work" && mkdir -p -m 700 "$data" || return 1
     [ -f "$app/package.json" ] || echo '{"name":"deepseek-harness-host","private":true}' > "$app/package.json"

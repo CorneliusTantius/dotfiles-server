@@ -25,11 +25,11 @@ Apps → Install server apps. Each one becomes a systemd user service that start
 | [9router](https://www.npmjs.com/package/9router) | 20128 | `9router` | `~/.9router` | One address for many AI models. The first password is in `~/.9router/env` |
 | [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) | 3080 | `deepseek-harness` | `~/.dsh` | DeepSeek's coding agent, an early preview: updates can break things |
 
-9router and DeepSeek Harness are not mine, so they see only their own folders in your home. They can still use the network and the other apps on this machine. 9router stays at the version in `script/server_apps.sh`.
+9router and DeepSeek Harness are not mine. 9router sees only its own folders in your home. DeepSeek Harness can read and change your home folder, except saved logins (ssh, GitHub, Claude…) and the data of the other apps. Both can still use the network and the other apps on this machine. 9router stays at the version in `script/server_apps.sh`.
 
 **DeepSeek Harness**
 
 - **Log in:** open the link it prints, once on each device. The link changes with every start; the newest is in `journalctl --user -u deepseek-harness`.
 - **Models:** add a key yourself under Settings → Models. For 9router on the same machine: Custom model API, OpenAI Chat Completions, `http://127.0.0.1:20128/v1`.
-- **Folder:** let it work in `~/server/deepseek-harness/work`, and keep its approval questions on.
+- **Folder:** choose any project in your home folder as its workspace, and keep its approval questions on. What it reads can go to the model you picked, `.env` files too.
 - **Privacy:** usage data and the upload of whole chats to DeepSeek are turned off (`~/.dsh/cordis.patch.yml` and the service file).
